@@ -576,8 +576,9 @@ const LEARN_SECTIONS = {
   "heap-max": "최대 힙", "union-find": "Union-Find", "tree-level": "레벨별 출력", "tree-order": "트리 순회", "mst-prim": "프림", "mst-kruskal": "크루스칼",
   "topo-line": "줄 세우기", "topo-pq": "문제집", "topo-work": "작업", "sp-dijkstra": "다익스트라", "sp-dijkstra-path": "다익스트라 경로", "sp-timemachine": "타임머신", "sp-wormhole": "웜홀",
   mushikuizan: "충식산", maze: "미로", oil: "기름",
-  guide: "시험 안내", form: "단어의 형성", ica: "직접 구성 요소", mean: "단어의 의미", sent: "문장 성분", mock: "모의 12문항",
-  "q-all": "연습 · 전체", "q-form": "연습 · 단어의 형성", "q-ica": "연습 · 직접 구성 요소", "q-mean": "연습 · 단어의 의미", "q-sent": "연습 · 문장 성분",
+  word: "Ⅱ. 단어 구조도", sent: "Ⅲ. 문장 구조도", mock: "서술형 모의고사", check: "시험 전 체크리스트",
+  "q-affix": "테스트 · 접사 · 어간", "q-kind": "테스트 · 단어의 종류", "q-comp": "테스트 · 합성어", "q-ica": "테스트 · 직접 구성 요소", "q-mean": "테스트 · 단어의 의미", "q-sent": "테스트 · 문장 성분",
+  guide: "시험 안내", form: "단어의 형성", ica: "직접 구성 요소", mean: "단어의 의미", "q-all": "연습 · 전체", "q-form": "연습 · 단어의 형성",
 };
 const learnDur = (sec) => { sec = Math.round(sec || 0); const m = Math.round(sec / 60); return sec < 60 ? `${sec}초` : m < 60 ? `${m}분` : `${Math.floor(m / 60)}시간${m % 60 ? ` ${m % 60}분` : ""}`; };
 function learnUsesHtml(lu) {

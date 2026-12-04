@@ -219,6 +219,7 @@
   .set-row b { display: block; font-size: 14.5px; color: var(--text); }
   .set-row .ev-hint { display: block; margin-top: 2px; }
   .set-row input { width: 20px; height: 20px; flex-shrink: 0; accent-color: var(--accent1); }
+  .set-row select.set-select { width: auto; min-width: 136px; height: auto; flex-shrink: 0; padding: 7px 10px; font-size: 13.5px; }
   /* 수행평가 탭: 전체 수행평가 (한 줄에 하나) */
   .asg-all-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
   .asg-all-head .study-section { margin-bottom: 0; }
@@ -651,7 +652,7 @@
   .fc-host .fc-timegrid .fc-daygrid-day-top { display: none; }
   .fc-host .fc-dayGridMonth-view .fc-day-today .fc-daygrid-day-number { background: var(--accent1); color: #fff !important; border-radius: 50%; width: 24px; height: 24px; padding: 0; margin: 4px; display: flex; align-items: center; justify-content: center; }
   .fc-host .fc-day-other .fc-daygrid-day-top { opacity: 0.35; }
-  .fc-host .fc-daygrid-more-link { font-size: 11px; font-weight: 600; color: var(--text-dim); }
+  .fc-host .fc-dayGridMonth-view .fc-daygrid-day-frame { min-height: var(--cal-row, 114px); }
   .fc-host .fc-timegrid-now-indicator-line { border-width: 1px 0 0; }
   .fc-host .fc-timegrid-now-indicator-arrow { border-width: 5px 0 5px 6px; }
   .fc-host .fc-scroller::-webkit-scrollbar { display: none; }
@@ -799,10 +800,6 @@
   .shared-card { border-left: 3px solid var(--c); }
   .subj-name { line-height: 1.35; }   /* 시간표 칸의 과목 이름 줄 간격 */
   /* '할 것' 탭 안에서 수행평가 · 할 일 고르기 */
-  .do-seg { display: flex; width: 100%; max-width: 340px; }
-  .do-seg .seg-btn { flex: 1; }
-  .do-seg .tab-count { position: static; }
-  @media (max-width: 640px) { .do-seg { max-width: none; } }
   /* 수행평가 탭 맨 아래 접힌 '지난 수행평가' */
   .asg-past { margin-top: 22px; }
   .asg-past summary { cursor: pointer; font-size: 13px; font-weight: 700; color: var(--text-dim); padding: 10px 2px; list-style: none; }
@@ -832,6 +829,60 @@
   .due-pick:hover { background: rgba(255,255,255,0.06); }
   .due-pick.on { color: var(--accent3); }
   .due-pick-day { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--text-muted); }
+  /* 일정 탭 맨 위: 수행평가 마감 줄(dl-) · 할 일 칸(tq-) · 달력 빈칸 입력칸(qa-) */
+  .dl-strip, .tq-box { margin-bottom: 12px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 14px; background: var(--card); }
+  .dl-strip { border-color: color-mix(in srgb, #facc15 40%, var(--border)); }
+  .dl-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .dl-name { font-size: 13px; font-weight: 800; }
+  .dl-count { font-size: 12px; color: var(--text-muted); }
+  .dl-go { margin-left: auto; background: none; border: none; color: var(--text-dim); font-family: inherit; font-size: 12px; cursor: pointer; padding: 2px 0; }
+  .dl-row { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 -12px; padding: 0 12px 2px; scroll-snap-type: x proximity; }
+  .dl-row::-webkit-scrollbar { display: none; }
+  .dl-chip { flex: 0 0 auto; max-width: 220px; display: flex; align-items: center; gap: 8px; text-align: left; font-family: inherit; color: var(--text); background: color-mix(in srgb, #facc15 7%, transparent); border: 1px solid color-mix(in srgb, #facc15 35%, var(--border)); border-radius: 11px; padding: 7px 10px; cursor: pointer; scroll-snap-align: start; }
+  .dl-chip .due-badge { flex-shrink: 0; }
+  .dl-tx { min-width: 0; display: flex; flex-direction: column; }
+  .dl-tx b { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dl-tx small { font-size: 11px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dl-more { color: var(--text-dim); font-size: 12px; }
+  .dl-empty, .tq-empty { font-size: 12px; color: var(--text-muted); }
+  .tq-row { display: flex; align-items: center; gap: 10px; padding: 5px 0; }
+  .tq-row .ev-check { width: 20px; height: 20px; }
+  .tq-title { flex: 1; min-width: 0; text-align: left; background: none; border: none; color: var(--text); font-family: inherit; font-size: 14px; padding: 2px 0; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tq-tag { flex-shrink: 0; font-size: 11px; font-weight: 600; color: var(--accent3); }
+  .tq-tag.over { color: #fca5a5; }
+  .tq-more { background: none; border: none; color: var(--text-dim); font-family: inherit; font-size: 12px; cursor: pointer; padding: 4px 0 0 30px; }
+  .tq-add { margin-top: 6px; }
+  .tq-add .study-input { width: 100%; padding: 9px 12px; font-size: 14px; }
+  /* 일정 탭 맨 아래 메모: 보이지 않는 같은 글(::after)이 칸을 밀어, 쓰는 만큼 아래로 늘어납니다 */
+  .memo-box { margin-top: 12px; padding: 10px 12px 12px; border: 1px solid var(--border); border-radius: 14px; background: var(--card); }
+  .memo-box:focus-within { border-color: var(--accent1); }
+  .memo-state { margin-left: auto; font-size: 11.5px; color: var(--text-muted); }
+  .memo-state.bad { color: #fb923c; }
+  .memo-grow { display: grid; }
+  .memo-grow::after { content: attr(data-text) " "; visibility: hidden; pointer-events: none; }
+  .memo-grow > textarea, .memo-grow::after { grid-area: 1 / 1; box-sizing: border-box; width: 100%; min-width: 0; min-height: 220px; margin: 0; padding: 4px 0; border: none; font: 400 16px/1.7 'Noto Sans KR', sans-serif; letter-spacing: normal; white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 4; }
+  .memo-grow > textarea { resize: none; overflow: hidden; background: none; color: var(--text); outline: none; border-radius: 0; }
+  .memo-grow > textarea::placeholder { color: var(--text-muted); }
+  .qa-pop { width: min(280px, calc(100vw - 16px)); padding: 10px; }
+  .qa-when { font-size: 12px; color: var(--text-muted); margin: 0 2px 7px; font-family: 'IBM Plex Mono', 'Noto Sans KR', monospace; }
+  .qa-pop .study-input { width: 100%; font-size: 16px; }
+  .tf-clear { display: flex; gap: 6px; justify-content: flex-end; margin-top: 6px; }
+  .tf-clear [hidden] { display: none; }
+  /* 달력 빈칸을 누르면 그 날짜 칸이 살짝 작아진 채로 입력칸이 뜹니다 */
+  .fc .fc-daygrid-day-frame { transition: transform 0.18s ease, background 0.18s ease; border-radius: 12px; }
+  .fc-host .fc-daygrid-day-number { transition: transform 0.18s ease; transform-origin: left top; }
+  /* 월 보기 날짜 칸: 마우스가 있으면 커서를 올린 칸이, 터치 화면이면 누른 칸이 (입력칸이 떠 있는 동안) 날짜 글씨와 함께 작아짐 */
+  @media (hover: hover) {
+    .fc .fc-dayGridMonth-view .fc-daygrid-day:hover .fc-daygrid-day-frame { transform: scale(0.93); background: color-mix(in srgb, var(--accent1) 10%, transparent); cursor: pointer; }
+    .fc-host .fc-dayGridMonth-view .fc-daygrid-day:hover .fc-daygrid-day-number { transform: scale(0.8); }
+  }
+  @media (hover: none) {
+    .fc .fc-daygrid-day.qa-pressed .fc-daygrid-day-frame { transform: scale(0.93); background: color-mix(in srgb, var(--accent1) 12%, transparent); }
+    .fc-host .fc-daygrid-day.qa-pressed .fc-daygrid-day-number { transform: scale(0.8); }
+  }
+  .fc .fc-bg-event.fcx-ghost { background: color-mix(in srgb, var(--accent1) 28%, transparent); opacity: 1; border-radius: 8px; }
+  .fc .fc-bg-event.fcx-ghost > * { visibility: hidden; }   /* 마감은 그 시각이라 '23:00 – 00:00' 같은 글씨는 숨김 */
+  .qa-btns { display: flex; justify-content: flex-end; gap: 6px; margin-top: 8px; }
   .due-cal { position: relative; border-top: 1px solid var(--border); border-radius: 0 0 9px 9px; margin-top: 4px; padding-top: 11px; }
   .due-cal input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
   .due-clear { color: #fca5a5; }
@@ -956,12 +1007,17 @@
   .cdp-close:hover { color: var(--text); }
   .cdp-info-row { display: flex; align-items: center; gap: 7px; font-size: 0.82rem; color: var(--text-dim); margin-bottom: 5px; }
   .cdp-classmates-title { font-size: 0.8rem; color: var(--text-dim); margin: 10px 0 6px; display: flex; align-items: center; gap: 6px; }
+  .cdp-seg { display: flex; gap: 6px; margin: 10px 0 6px; }
+  .cdp-seg button { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; gap: 4px; padding: 5px 4px; white-space: nowrap;border-radius: 8px; border: 1px solid var(--border); background: none; color: var(--text-dim); font: inherit; font-size: 0.78rem; cursor: pointer; }
+  .cdp-seg button.on { background: var(--card); color: var(--text); border-color: var(--accent1); }
+  .cdp-seg button[data-k="free"].on { border-color: var(--accent3); }
+  .cdp-seg .cdp-count { padding: 1px 5px; }
   .cdp-count { background: rgba(124,111,224,0.15); color: var(--accent1); padding: 1px 7px; border-radius: 10px; font-size: 0.75rem; }
   .cdp-classmates { display: flex; flex-direction: column; gap: 3px; max-height: 200px; overflow-y: auto; }
   .cdp-student { display: flex; align-items: center; gap: 8px; padding: 4px 8px; border-radius: 7px; cursor: pointer; transition: background 0.15s; }
   .cdp-student:hover { background: var(--card); }
-  .cdp-sname { font-size: 0.85rem; font-weight: 500; }
-  .cdp-sid { font-family: 'IBM Plex Mono', monospace; font-size: 0.72rem; color: var(--text-dim); margin-left: auto; }
+  .cdp-sname { font-size: 0.85rem; font-weight: 500; min-width: 3.4em; flex-shrink: 0; }
+  .cdp-sid { font-family: 'IBM Plex Mono', monospace; font-size: 0.72rem; color: var(--text-dim); flex-shrink: 0; }
   .legend { margin-top: 20px; padding: 16px 20px; background: var(--surface); border-radius: 12px; border: 1px solid var(--border); }
   .legend-title { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; color: var(--text-muted); text-transform: uppercase; font-family: 'IBM Plex Mono', monospace; margin-bottom: 10px; }
   .legend-items { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -1055,6 +1111,7 @@
     /* 내 일정 · 수행평가 · 할 일 */
     .study-head { align-items: center; margin-bottom: 10px; }
     .container:has([data-page="mytt"]) .study-head { display: none; }   /* 제목이 탭과 같고, 내 시간표 탭으로 돌아갈 수 있습니다. 관리자 전용 계정만 닫기 버튼이 필요합니다 */
+    .container:has([data-page="mytt"]) .study-head:has(#btnBackCal) { display: flex; }   /* 할 일 모두 보기는 일정 탭 안쪽 화면이라 '‹ 일정' 버튼이 필요합니다 */
     .study-head h2 { font-size: 18px; }
     .study-sub { display: none; }
     .study-head .study-btn { padding: 6px 10px; font-size: 12px; }
@@ -1067,7 +1124,9 @@
     .cal-nav { width: 34px; height: 34px; }
     .cal-title { margin-left: auto; font-size: 15px; }
     .cal-right { gap: 8px; }
-    .cal-right .seg { order: -1; display: flex; width: 100%; }
+    .cal-right { flex-wrap: nowrap; }
+    .cal-right .seg { order: -1; display: flex; width: auto; flex: 1; min-width: 0; }
+    .cal-right #btnEv { flex-shrink: 0; white-space: nowrap; }
     .seg-btn { flex: 1; padding: 8px 0; }
     .kind-legend { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
     .kind-legend::-webkit-scrollbar { display: none; }

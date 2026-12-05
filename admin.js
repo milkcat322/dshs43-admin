@@ -576,7 +576,7 @@ const LEARN_SECTIONS = {
   "heap-max": "최대 힙", "union-find": "Union-Find", "tree-level": "레벨별 출력", "tree-order": "트리 순회", "mst-prim": "프림", "mst-kruskal": "크루스칼",
   "topo-line": "줄 세우기", "topo-pq": "문제집", "topo-work": "작업", "sp-dijkstra": "다익스트라", "sp-dijkstra-path": "다익스트라 경로", "sp-timemachine": "타임머신", "sp-wormhole": "웜홀",
   mushikuizan: "충식산", maze: "미로", oil: "기름",
-  bt: "백트래킹", "dfs-bfs": "DFS와 BFS", "n-m1": "N과 M (1)", "n-queen": "N-Queen", tiling: "도미노 타일링",
+  bt: "백트래킹", bf: "벨만포드", dij: "다익스트라", dfs: "DFS · BFS", nm: "N과 M", nq: "N-Queen", time: "시간복잡도", "dfs-bfs": "DFS와 BFS", "n-m1": "N과 M (1)", "n-queen": "N-Queen", tiling: "도미노 타일링",
   eval: "알고리즘 평가", cx: "복잡도", count: "연산 수 세기", table: "표 채우기", code: "코드 정리",
   word: "Ⅱ. 단어 구조도", sent: "Ⅲ. 문장 구조도", mock: "서술형 모의고사", check: "시험 전 체크리스트",
   "q-affix": "테스트 · 접사 · 어간", "q-kind": "테스트 · 단어의 종류", "q-comp": "테스트 · 합성어", "q-ica": "테스트 · 직접 구성 요소", "q-mean": "테스트 · 단어의 의미", "q-sent": "테스트 · 문장 성분",

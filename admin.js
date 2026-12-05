@@ -579,6 +579,10 @@ const LEARN_SECTIONS = {
   word: "Ⅱ. 단어 구조도", sent: "Ⅲ. 문장 구조도", mock: "서술형 모의고사", check: "시험 전 체크리스트",
   "q-affix": "테스트 · 접사 · 어간", "q-kind": "테스트 · 단어의 종류", "q-comp": "테스트 · 합성어", "q-ica": "테스트 · 직접 구성 요소", "q-mean": "테스트 · 단어의 의미", "q-sent": "테스트 · 문장 성분",
   guide: "시험 안내", form: "단어의 형성", ica: "직접 구성 요소", mean: "단어의 의미", "q-all": "연습 · 전체", "q-form": "연습 · 단어의 형성",
+  // 다른 파트와 이름이 겹치는 화면은 "파트:화면" 으로 적는다 (그 파트에서 먼저 찾음).
+  // 미적분학Ⅱ 전경아T: 2026-12-05 부터 필기 4쪽 + 용어 + 증명 암기. 그 전 기록은 단원 6개(vf · grad · li · test · cd · green)
+  "calc2:p1": "1쪽 벡터장 · 선적분", "calc2:p2": "2쪽 보존장 판정", "calc2:p3": "3쪽 면적분", "calc2:p4": "4쪽 그린 → 스토크스 · 발산", "calc2:terms": "용어", "calc2:memo": "증명 암기",
+  "calc2:vf": "(예전) 벡터장", "calc2:grad": "(예전) 그레디언트 벡터장", "calc2:li": "(예전) 선적분", "calc2:test": "(예전) 보존장 판정", "calc2:cd": "(예전) curl · div", "calc2:green": "(예전) 그린 정리",
 };
 const learnDur = (sec) => { sec = Math.round(sec || 0); const m = Math.round(sec / 60); return sec < 60 ? `${sec}초` : m < 60 ? `${m}분` : `${Math.floor(m / 60)}시간${m % 60 ? ` ${m % 60}분` : ""}`; };
 function learnUsesHtml(lu) {
@@ -592,7 +596,7 @@ function learnUsesHtml(lu) {
     return names.map(([k, n]) => [n, Math.round((obj?.[k] || 0) / tot * 100)]).filter(([, v]) => v > 0).map(([n, v]) => `${n} ${v}%`).join(" · ");
   };
   const rows = parts.map((p) => {
-    const secName = (k) => LEARN_SECTIONS[k] || (/^[ab]\d$/.test(k) ? k.toUpperCase() : k);
+    const secName = (k) => LEARN_SECTIONS[`${p.part}:${k}`] || LEARN_SECTIONS[k] || (/^[ab]\d$/.test(k) ? k.toUpperCase() : k);
     const secs = Object.entries(p.sections || {}).sort((a, b) => b[1].secs - a[1].secs)
       .map(([k, v]) => `${esc(secName(k))} ${learnDur(v.secs)} <small class="dim">${v.people}명</small>`).join(" · ");
     // 시간대: 새벽 0~6 · 오전 6~12 · 오후 12~18 · 저녁 18~22 · 밤 22~24

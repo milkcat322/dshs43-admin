@@ -563,7 +563,7 @@ const SCREEN_FEATURES = [
 ];
 // 공부 페이지 (learnuse.sql 의 admin_learn_uses): 파트별 본 사람 수 · 본 시간 · 안쪽 화면 · 시간대. 학생별 시간은 서버가 보내지 않습니다.
 // 파트 id 는 학생 사이트 LEARN_SUBJECTS 와 같게. 새 파트 · 탭 · 기작이 생기면 여기에 이름을 더합니다 (없으면 id 그대로 보임).
-const LEARN_PARTS = { atc: "영어 · 학술영어 세미나", crit: "영어 · 비판적 영어 읽기와 토론", bio: "일반생물학 · 손희창T", bio2: "일반생물학 · 장은영T", calc: "미적분학Ⅱ · 문세현T", calc2: "미적분학Ⅱ · 전경아T", phys: "일반물리학Ⅱ · 권진영T", phys2: "일반물리학Ⅱ · 윤석민T", algo: "자료구조와 알고리즘 · 코드 빈칸", algograph: "자료구조와 알고리즘 · 원리 이해", algonotion: "자료구조와 알고리즘 · 노션(없앰)", lang: "매체언어 · 문법" };
+const LEARN_PARTS = { atc: "영어 · 학술영어 세미나", crit: "영어 · 비판적 영어 읽기와 토론", bio: "일반생물학 · 손희창T", bio2: "일반생물학 · 장은영T", calc: "미적분학Ⅱ · 문세현T", calc2: "미적분학Ⅱ · 전경아T", phys: "일반물리학Ⅱ · 권진영T", phys2: "일반물리학Ⅱ · 윤석민T", algo: "자료구조와 알고리즘 · 코드 빈칸", algograph: "자료구조와 알고리즘 · 박지훈T", algolee: "자료구조와 알고리즘 · 이가연T", algonotion: "자료구조와 알고리즘 · 노션(없앰)", lang: "매체언어 · 문법" };
 const LEARN_SECTIONS = {
   home: "첫 화면", study: "학습", quiz: "퀴즈", defmemo: "영영풀이", essay: "서술", grammar: "문법", blank: "빈칸", scramble: "배열", memo: "셀프", test: "테스트", bookmark: "북마크",
   prokinit: "원핵 전사 개시", eukinit: "진핵 전사 개시", elong: "전사 신장", rhodep: "ρ 의존 종결", rhoindep: "ρ 비의존 종결", eukterm: "진핵 전사 종결",
@@ -576,6 +576,8 @@ const LEARN_SECTIONS = {
   "heap-max": "최대 힙", "union-find": "Union-Find", "tree-level": "레벨별 출력", "tree-order": "트리 순회", "mst-prim": "프림", "mst-kruskal": "크루스칼",
   "topo-line": "줄 세우기", "topo-pq": "문제집", "topo-work": "작업", "sp-dijkstra": "다익스트라", "sp-dijkstra-path": "다익스트라 경로", "sp-timemachine": "타임머신", "sp-wormhole": "웜홀",
   mushikuizan: "충식산", maze: "미로", oil: "기름",
+  bt: "백트래킹", "dfs-bfs": "DFS와 BFS", "n-m1": "N과 M (1)", "n-queen": "N-Queen", tiling: "도미노 타일링",
+  eval: "알고리즘 평가", cx: "복잡도", count: "연산 수 세기", table: "표 채우기", code: "코드 정리",
   word: "Ⅱ. 단어 구조도", sent: "Ⅲ. 문장 구조도", mock: "서술형 모의고사", check: "시험 전 체크리스트",
   "q-affix": "테스트 · 접사 · 어간", "q-kind": "테스트 · 단어의 종류", "q-comp": "테스트 · 합성어", "q-ica": "테스트 · 직접 구성 요소", "q-mean": "테스트 · 단어의 의미", "q-sent": "테스트 · 문장 성분",
   guide: "시험 안내", form: "단어의 형성", ica: "직접 구성 요소", mean: "단어의 의미", "q-all": "연습 · 전체", "q-form": "연습 · 단어의 형성",

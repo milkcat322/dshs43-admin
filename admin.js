@@ -584,8 +584,11 @@ const LEARN_SECTIONS = {
   // 다른 파트와 이름이 겹치는 화면은 "파트:화면" 으로 적는다 (그 파트에서 먼저 찾음).
   // 미적분학Ⅱ 전경아T: 2026-12-05 부터 필기 4쪽 + 용어 + 증명 암기. 그 전 기록은 단원 6개(vf · grad · li · test · cd · green)
   "calc2:p1": "1쪽 벡터장 · 선적분", "calc2:p2": "2쪽 보존장 판정", "calc2:p3": "3쪽 면적분", "calc2:p4": "4쪽 그린 → 스토크스 · 발산", "calc2:terms": "용어", "calc2:memo": "증명 암기",
-  // 미적분학Ⅱ 문세현T: 2026-12-05 부터 14단원(a1~a9) · 15단원(c1~c3) · 팽창률(b1~b7) 3쪽. a · b 는 아래 secName 이 A1 · B3 처럼 보여 줌
-  "calc:c1": "C1 이중적분", "calc:c2": "C2 삼중적분 · 원기둥 · 구면", "calc:c3": "C3 변수변환",
+  // 미적분학Ⅱ 문세현T: 2026-12-05 부터 14단원(a1~a9) · 15단원(c1~c3) · 팽창률(b1~b7) 3쪽. 이름은 화면의 노트 이름(scripts/calc1/pages.mjs 의 noteNames)과 같게
+  "calc:a1": "14.5-1 선형사상", "calc:a2": "14.5-2 Chain rule 증명", "calc:a3": "14.5-3 Chain rule 적용", "calc:a4": "14.5-4 Implicit Function", "calc:a5": "14.6-1 방향도함수 · gradient",
+  "calc:a6": "14.6-2 접평면", "calc:a7": "14.7-1 Second Derivatives test", "calc:a8": "14.7-2 최대 · 최소", "calc:a9": "14.8 라그랑주 승수법",
+  "calc:c1": "15-1 이중적분", "calc:c2": "15-2 삼중적분 · 원기둥 · 구면", "calc:c3": "15-3 변수변환",
+  "calc:b1": "팽창률 1 적분가능 조건", "calc:b2": "팽창률 2 문제 제기", "calc:b3": "팽창률 3 정의 · 정리", "calc:b4": "팽창률 4 선형함수", "calc:b5": "팽창률 5 예제", "calc:b6": "팽창률 6 변수변환 공식", "calc:b7": "팽창률 7 적분 예제",
   "calc2:vf": "(예전) 벡터장", "calc2:grad": "(예전) 그레디언트 벡터장", "calc2:li": "(예전) 선적분", "calc2:test": "(예전) 보존장 판정", "calc2:cd": "(예전) curl · div", "calc2:green": "(예전) 그린 정리",
 };
 const learnDur = (sec) => { sec = Math.round(sec || 0); const m = Math.round(sec / 60); return sec < 60 ? `${sec}초` : m < 60 ? `${m}분` : `${Math.floor(m / 60)}시간${m % 60 ? ` ${m % 60}분` : ""}`; };

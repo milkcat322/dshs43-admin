@@ -815,6 +815,10 @@ function visitUsersHtml(v) {
 // 관리자 답장은 학생이 읽으면 '읽음'이 붙습니다. nameOf 로 답장한 관리자 이름을 찾습니다.
 // 마지막으로 본 뒤(fbSeen) 학생 답글이 달린 지난 피드백은 '새 답글'로 위쪽 '새 피드백'에 다시 올라옵니다.
 const fbByStudent = (r) => r.from_admin === false;
+// 관리자들이 같은 계정을 함께 써서, 답장마다 이 기기에서 고른 번호(관리자1 · 관리자2)를 붙여 학생에게 누가 답했는지 보여 줍니다 (feedbackreply.sql 의 admin_no)
+const ADMIN_NOS = [1, 2];
+const ADMIN_NO_KEY = "dshs-admin-no";
+const adminNo = () => { try { return +localStorage.getItem(ADMIN_NO_KEY) || 0; } catch { return 0; } };
 function feedbackItemHtml(f, name, url, isNew, replies = [], nameOf = new Map()) {
   const lastRe = replies[replies.length - 1];
   const state = !replies.length ? "" : fbByStudent(lastRe) ? "답장 기다리는 중" : "답장함";
@@ -823,12 +827,12 @@ function feedbackItemHtml(f, name, url, isNew, replies = [], nameOf = new Map())
     <div class="adm-fb-text">${esc(f.body)}</div>
     ${url ? `<a href="${esc(url)}" target="_blank" rel="noopener"><img class="fb-img" src="${esc(url)}" alt="첨부한 스크린샷"></a>` : ""}
     ${replies.map((r) => `<div class="adm-fb-re${fbByStudent(r) ? " stu" : ""}">
-      <div class="adm-fb-re-top"><b>${fbByStudent(r) ? `${esc(name || "학생")} 답글` : `${esc(nameOf.get(r.created_by) || "관리자")} 답장`}</b><span>${esc(ovTime(r.created_at))}${fbByStudent(r) ? "" : ` · ${r.seen_at ? "읽음" : "아직 안 읽음"}`}</span><button type="button" data-redel="${r.id}">지우기</button></div>
+      <div class="adm-fb-re-top"><b>${fbByStudent(r) ? `${esc(name || "학생")} 답글` : `${r.admin_no ? `관리자${r.admin_no}` : esc(nameOf.get(r.created_by) || "관리자")} 답장`}</b><span>${esc(ovTime(r.created_at))}${fbByStudent(r) ? "" : ` · ${r.seen_at ? "읽음" : "아직 안 읽음"}`}</span><button type="button" data-redel="${r.id}">지우기</button></div>
       <div class="adm-fb-re-text">${esc(r.body)}</div>
     </div>`).join("")}
     <div class="adm-fb-write" data-rebox="${f.id}" hidden>
       <textarea class="study-input" rows="3" maxlength="2000" placeholder="${esc(name || "학생")}에게 보낼 답장. 학생의 피드백 창에 보이고 알림이 가요."></textarea>
-      <div class="adm-fb-write-foot"><button class="study-btn small" type="button" data-recancel="${f.id}">취소</button><button class="study-btn primary small" type="button" data-resend="${f.id}">답장 보내기</button></div>
+      <div class="adm-fb-write-foot"><label class="adm-fb-no">보내는 이름 <select data-reno>${ADMIN_NOS.map((n) => `<option value="${n}"${adminNo() === n ? " selected" : ""}>관리자${n}</option>`).join("")}${adminNo() ? "" : '<option value="" selected disabled>고르기</option>'}</select></label><button class="study-btn small" type="button" data-recancel="${f.id}">취소</button><button class="study-btn primary small" type="button" data-resend="${f.id}">답장 보내기</button></div>
     </div>
     <div class="adm-fb-foot"><span>${esc(name || "알 수 없음")} · ${esc(ovTime(f.created_at))}</span><span class="adm-fb-foot-btns"><button class="study-btn small" data-reopen="${f.id}">답장</button><button class="study-btn small no" data-fbdel="${f.id}">삭제</button></span></div>
   </div>`;
@@ -1367,8 +1371,17 @@ function bindReplies(body) {
   body.querySelectorAll("[data-resend]").forEach((b) => b.onclick = async () => {
     const text = boxOf(b.dataset.resend).querySelector("textarea").value.trim();
     if (!text) return toast("답장 내용을 적어 주세요", true);
+    const no = +boxOf(b.dataset.resend).querySelector("[data-reno]").value || 0;
+    if (!no) return toast("보내는 이름(관리자1 · 관리자2)을 골라 주세요", true);
+    try { localStorage.setItem(ADMIN_NO_KEY, String(no)); } catch {}
     b.disabled = true;
-    const { error } = await sb.from("feedback_replies").insert({ feedback_id: b.dataset.resend, body: text, created_by: me.id });
+    const row = { feedback_id: b.dataset.resend, body: text, created_by: me.id, admin_no: no };
+    let { error } = await sb.from("feedback_replies").insert(row);
+    // admin_no 칸을 아직 만들지 않았으면(feedbackreply.sql) 번호 없이 보냅니다
+    if (error && /admin_no/.test(error.message || "")) {
+      delete row.admin_no;
+      ({ error } = await sb.from("feedback_replies").insert(row));
+    }
     if (error) {
       b.disabled = false;
       return toast(/feedback_replies|schema cache|does not exist/.test(error.message || "") ? "feedbackreply.sql 을 먼저 실행해야 해요" : "답장을 보내지 못했어요", true);

@@ -571,7 +571,7 @@ const LEARN_SECTIONS = {
   srp: "SRP", mut: "돌연변이", crispr: "CRISPR",
   trp: "trp 오페론", lacneg: "lac 음성 조절", lacpos: "lac 양성 조절", stages: "진핵 조절 단계", chromatin: "염색질 구조", enhancer: "인핸서 · 전사 개시", combo: "조합 조절",
   mirna: "miRNA · siRNA", protdeg: "단백질 분해", determ: "결정 · 분화", myod: "MyoD", bicoid: "bicoid 축 형성", ch21: "Ch21 진화", ch22: "Ch22 계통발생", ch23: "Ch23 개체군의 진화", chmm: "마인드맵", cc17: "전체 개념 Ch17", cc18: "전체 개념 Ch18",
-  k29: "맥스웰 · 전자기파", kbb: "흑체복사", kpe: "광전효과", kcp: "콤프턴", kbo: "보어 · 물질파", y30: "기하광학", y32a: "파동의 합성", y32b: "진동방향과 간섭", y32c: "회절격자", y32d: "마이컬슨 간섭계", y32e: "얇은 막 간섭", y32f: "호위겐스의 원리",
+  k29: "맥스웰 · 전자기파", kbb: "흑체복사", kpe: "광전효과", kcp: "콤프턴", kbo: "보어 · 물질파", kun: "불확정성 · 상보성", ksch: "슈뢰딩거 방정식", kwell: "퍼텐셜 우물", ktun: "터널링 · 조화진동자 · 3차원", y30: "기하광학", y32a: "파동의 합성", y32b: "진동방향과 간섭", y32c: "회절격자", y32d: "마이컬슨 간섭계", y32e: "얇은 막 간섭", y32f: "호위겐스의 원리",
   heap: "힙", uf: "Union-Find", tree: "트리", mst: "MST", topo: "위상정렬", sp: "최단거리", sum: "한눈에",
   "heap-max": "최대 힙", "union-find": "Union-Find", "tree-level": "레벨별 출력", "tree-order": "트리 순회", "mst-prim": "프림", "mst-kruskal": "크루스칼",
   "topo-line": "줄 세우기", "topo-pq": "문제집", "topo-work": "작업", "sp-dijkstra": "다익스트라", "sp-dijkstra-path": "다익스트라 경로", "sp-timemachine": "타임머신", "sp-wormhole": "웜홀",
@@ -587,7 +587,7 @@ const LEARN_SECTIONS = {
   // 미적분학Ⅱ 문세현T: 2026-12-05 부터 14단원(a1~a9) · 15단원(c1~c3) · 팽창률(b1~b7) 3쪽. 이름은 화면의 노트 이름(scripts/calc1/pages.mjs 의 noteNames)과 같게
   "calc:a1": "14.5-1 선형사상", "calc:a2": "14.5-2 Chain rule 증명", "calc:a3": "14.5-3 Chain rule 적용", "calc:a4": "14.5-4 Implicit Function", "calc:a5": "14.6-1 방향도함수 · gradient",
   "calc:a6": "14.6-2 접평면", "calc:a7": "14.7-1 Second Derivatives test", "calc:a8": "14.7-2 최대 · 최소", "calc:a9": "14.8 라그랑주 승수법",
-  "calc:c1": "15-1 이중적분", "calc:c2": "15-2 삼중적분 · 원기둥 · 구면", "calc:c3": "15-3 변수변환",
+  "calc:c1": "15-1 이중적분", "calc:c2": "15-2 삼중적분 · 원기둥 · 구면", "calc:c3": "15-3 변수변환", "calc:memo": "증명 암기",
   "calc:b1": "팽창률 1 적분가능 조건", "calc:b2": "팽창률 2 문제 제기", "calc:b3": "팽창률 3 정의 · 정리", "calc:b4": "팽창률 4 선형함수", "calc:b5": "팽창률 5 예제", "calc:b6": "팽창률 6 변수변환 공식", "calc:b7": "팽창률 7 적분 예제",
   "calc2:vf": "(예전) 벡터장", "calc2:grad": "(예전) 그레디언트 벡터장", "calc2:li": "(예전) 선적분", "calc2:test": "(예전) 보존장 판정", "calc2:cd": "(예전) curl · div", "calc2:green": "(예전) 그린 정리",
 };

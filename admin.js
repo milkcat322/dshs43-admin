@@ -328,9 +328,7 @@ async function logout() {
 
 // ---------- 탭: 맨 위 카드 한 줄 (처리 · 학생 · 제안 · 학교 일정) ----------
 // 처리 · 학생 · 제안은 '관리' 화면의 칸(OV_GROUP), 학교 일정은 따로 된 화면입니다. 카드의 숫자는 navStat (paintOverview 가 채움).
-// 🧪 퀴즈: 공부 탭 퀴즈의 점수 모으기 · 커트 예상 · '답이 이상해요' (quizscore.sql, 42기만)
-const NAV = [["asg", "📥", "처리"], ["stu", "👥", "학생"], ["dev", "💡", "제안"],
-  ...(COHORT.id === 42 ? [["quiz", "🧪", "퀴즈"]] : []), ["school", "📅", "학교 일정"]];
+const NAV = [["asg", "📥", "처리"], ["stu", "👥", "학생"], ["dev", "💡", "제안"], ["school", "📅", "학교 일정"]];
 let adminCount = 0;
 let navStat = {};
 function renderNav() {
@@ -1238,92 +1236,8 @@ async function paintTtEditors() {
   $("ttEdIn").onkeydown = (e) => { if (e.key === "Enter") add(); };
 }
 
-// ---------- 🧪 퀴즈 (quizscore.sql · chem.html) ----------
-// 학생이 '최종 점수 반영'을 체크해 올린 점수로 커트(하위 n%)를 예상하고, 잘못 올라간 점수를 지웁니다.
-// 커트 비율 · 동점 처리는 이 기기에만 기억합니다(KEYS.quizCut). 학생 화면에는 통계를 보여 주지 않아요.
-const QUIZ_ID = "chem-xyz-1", QUIZ_MAX = 20, QUIZ_NAME = "일반화학 xyz 퀴즈";
-const isQuizReport = (f) => String(f.body || "").startsWith(`[${QUIZ_NAME}`);
-const QUIZ_CUT_KEY = KEYS.quizCut || "dshs42-admin-quizcut";
-let quizCut = (() => { try { return { pct: 20, tie: "live", ...JSON.parse(localStorage.getItem(QUIZ_CUT_KEY) || "{}") }; } catch { return { pct: 20, tie: "live" }; } })();
-// 커트 점수: 하위 pct% 인원(내림) 안에 드는 가장 높은 점수. 동점 live = 그 점수의 학생이 모두 들어갈 때만 커트(보수적이지 않게),
-// cut = 경계 점수의 동점자도 함께 커트. 커트에 걸리는 점수가 없으면 null.
-function quizCutLine(scores, pct, tie) {
-  const s = [...scores].sort((a, b) => a - b), c = Math.floor(s.length * pct / 100);
-  if (!c) return { c, cut: null, cutN: 0 };
-  let cut = null;
-  if (tie === "cut") cut = s[c - 1];
-  else for (const v of new Set(s)) { if (s.filter((x) => x <= v).length <= c) cut = v; else break; }
-  return { c, cut, cutN: cut === null ? 0 : s.filter((x) => x <= cut).length };
-}
-function quizHtml(quiz, reports, fresh, fb) {
-  const q = quiz.scores;
-  const chem = (quiz.learn?.parts || []).find((p) => p.part === "chem");
-  const opened = (quiz.learn?.users?.chem || []).filter((u) => sidInCohort(u.student_id));
-  const head = `<div class="adm-bar"><span>${QUIZ_NAME} · 점수 모으기 · 커트 예상</span></div>`;
-  if (!q) return head + '<div class="adm-none">퀴즈 점수를 불러오지 못했어요. quizscore.sql 을 실행했는지 확인해 주세요.</div>';
-  const rows = (q.rows || []).filter((r) => sidInCohort(r.student_id));
-  const scores = rows.map((r) => r.score), n = rows.length;
-  const sorted = [...scores].sort((a, b) => a - b);
-  const avg = n ? (scores.reduce((a, b) => a + b, 0) / n) : null;
-  const med = n ? (n % 2 ? sorted[(n - 1) / 2] : (sorted[n / 2 - 1] + sorted[n / 2]) / 2) : null;
-  const { c, cut, cutN } = quizCutLine(scores, quizCut.pct, quizCut.tie);
-  const counts = Array.from({ length: QUIZ_MAX + 1 }, (_, s) => scores.filter((x) => x === s).length);
-  const max = Math.max(1, ...counts);
-  const hist = `<div class="adm-hist">${counts.map((k, s) => `<div class="adm-hist-c${cut !== null && s <= cut ? " cut" : ""}" title="${s}점 ${k}명">
-      <b>${k || ""}</b><i style="height:${Math.round(k / max * 100)}%"></i><span>${s % 5 === 0 ? s : ""}</span></div>`).join("")}</div>`;
-  const cutText = !n ? "아직 반영한 학생이 없어요."
-    : !c ? `반영한 학생이 ${n}명이라 하위 ${quizCut.pct}%가 0명이에요.`
-    : cut === null ? `하위 ${quizCut.pct}% = ${c}명인데, 가장 낮은 점수의 동점자가 ${c}명보다 많아 커트에 걸리는 점수가 없어요 (동점은 살아남음).`
-    : `하위 ${quizCut.pct}% = ${c}명 → <b>${cut}점 이하 커트 예상</b> (${cutN}명)`;
-  const list = rows.map((r) => `<div class="adm-row${cut !== null && r.score <= cut ? " adm-qcut" : ""}">
-      <div class="adm-row-top"><b>${r.score}점 · ${ovWho(r)}</b><span>${esc(ovTime(r.updated_at))} <button class="study-btn small no" data-qdel="${r.student_id}" data-qname="${esc(r.name)}">지우기</button></span></div>
-    </div>`).join("");
-  const byQ = new Map();
-  reports.forEach((f) => { const m = /\] Q(\d+)/.exec(f.body); const k = m ? +m[1] : 0; byQ.set(k, (byQ.get(k) || 0) + 1); });
-  const qChips = [...byQ].sort((a, b) => a[0] - b[0]).map(([k, v]) => `<span class="adm-chip">${k ? `Q${k}` : "?"} ${v}</span>`).join(" ");
-  const fbCards = reports.map((f) => feedbackItemHtml(f, fb.nameOf.get(f.user_id), fb.urlOf.get(f.image_path), fresh.includes(f),
-    (fb.replies || []).filter((r) => r.feedback_id === f.id), fb.nameOf)).join("");
-  return head + `
-    <div class="adm-tiles">
-      <div class="adm-tile"><b>${n}<small>/${q.total ?? "-"}</small></b>점수 반영 학생</div>
-      <div class="adm-tile"><b>${opened.length}</b>퀴즈를 연 학생<br><small style="font-size:11px">최근 30일${chem ? ` · 기기 ${chem.people}` : ""}</small></div>
-      <div class="adm-tile"><b>${avg === null ? "-" : avg.toFixed(1)}</b>평균</div>
-      <div class="adm-tile"><b>${med === null ? "-" : med}</b>중앙값</div>
-      <div class="adm-tile"><b>${cut === null ? "-" : `${cut}점`}</b>커트 예상</div>
-    </div>
-    <div class="adm-label">커트 예상 <small>반영한 학생 기준</small></div>
-    <div class="adm-qset">
-      <label>하위 <input class="study-input" id="qcPct" type="number" min="1" max="90" value="${quizCut.pct}" style="width:64px"> %</label>
-      <label>동점 <select class="study-input" id="qcTie"><option value="live"${quizCut.tie === "live" ? " selected" : ""}>모두 살아남음 (보수적이지 않게)</option><option value="cut"${quizCut.tie === "cut" ? " selected" : ""}>경계 점수는 함께 커트</option></select></label>
-    </div>
-    <div class="adm-foot" style="margin:0 0 8px">${cutText}</div>
-    ${hist}
-    <details class="adm-acc"${n && n <= 30 ? " open" : ""}><summary>점수 목록 <small>낮은 점수부터 · 커트 예상은 빨갛게</small><span>${n}</span></summary>${list || '<div class="adm-none">아직 없어요.</div>'}</details>
-    <details class="adm-acc"><summary>퀴즈를 연 학생 <small>공부 페이지 기록 · 최근 30일</small><span>${opened.length}</span></summary><div class="adm-row"><div class="adm-row-sub">${opened.length ? opened.map(ovWho).join(" · ") : "없음"}</div></div></details>
-    <div class="adm-label">답이 이상해요 <small>학생이 쓴 답 · 화면의 정답 · 답장하면 학생 퀴즈 화면과 💬 에 보여요</small>${reports.length ? ` ${reports.length}` : ""}</div>
-    ${qChips ? `<div style="margin:0 0 8px">${qChips}</div>` : ""}
-    ${fbCards || '<div class="adm-empty">아직 신고가 없어요.</div>'}
-    <div class="adm-foot">점수는 학생이 '최종 점수 반영'을 체크할 때 올라와요 (점수만, 학생이 체크를 끄면 지워짐). 학생 화면에는 통계가 보이지 않아요. 커트 비율 · 동점 처리는 이 기기에만 기억해요.</div>`;
-}
-function bindQuiz(body) {
-  body.querySelectorAll("[data-qdel]").forEach((b) => b.onclick = async () => {
-    if (!confirm(`${b.dataset.qname} 학생의 퀴즈 점수를 지울까요? 학생이 다시 반영하면 다시 올라와요.`)) return;
-    b.disabled = true;
-    const { error } = await sb.rpc("admin_delete_quiz_score", { p_quiz: QUIZ_ID, p_student_id: +b.dataset.qdel });
-    if (error) { b.disabled = false; return toast("지우지 못했어요", true); }
-    toast("점수를 지웠어요");
-    renderOverview();
-  });
-  const saveCut = () => { try { localStorage.setItem(QUIZ_CUT_KEY, JSON.stringify(quizCut)); } catch {} if (ovLast) paintOverview(ovLast); };
-  const pct = $("qcPct"), tie = $("qcTie");
-  if (pct) pct.onchange = () => { quizCut.pct = Math.min(90, Math.max(1, Math.round(+pct.value) || 20)); saveCut(); };
-  if (tie) tie.onchange = () => { quizCut.tie = tie.value === "cut" ? "cut" : "live"; saveCut(); };
-}
-
-function manageHtml(pending, fb, fbSeen, overview, ovSeenAt, pane, visits, log, usage, tasks, plans, news, funnel, tshares, quiz) {
-  // 퀴즈 '답이 이상해요'는 🧪 퀴즈 칸에서 따로 봅니다 (42기)
-  const quizRep = quiz ? (fb.rows || []).filter(isQuizReport) : [];
-  const rows = (fb.rows || []).filter((f) => !quiz || !isQuizReport(f));
+function manageHtml(pending, fb, fbSeen, overview, ovSeenAt, pane, visits, log, usage, tasks, plans, news, funnel, tshares) {
+  const rows = fb.rows || [];
   // 새로 온 피드백 + 지난 피드백에 학생이 새로 단 답글
   const isFresh = (f) => Date.parse(f.created_at) > fbSeen
     || (fb.replies || []).some((r) => r.feedback_id === f.id && fbByStudent(r) && Date.parse(r.created_at) > fbSeen);
@@ -1334,8 +1248,6 @@ function manageHtml(pending, fb, fbSeen, overview, ovSeenAt, pane, visits, log, 
   const nAsg = pending.length + (log?.open.length || 0) + (tshares?.length || 0), nDev = tasks?.filter((t) => devShown(t) && DEV_HOT.has(t.status)).length ?? 0;
   navStat = { asg: { v: nAsg + fresh.length, hot: nAsg + fresh.length > 0 }, stu: { v: overview?.students.length ?? "-" },
     dev: { v: nDev, hot: nDev > 0 } };
-  const quizFresh = quizRep.filter(isFresh);
-  if (quiz) navStat.quiz = { v: quiz.scores ? (quiz.scores.rows || []).filter((r) => sidInCohort(r.student_id)).length : "-", hot: quizFresh.length > 0 };
   const box = (k, html) => `<div class="adm-pane" data-pane="${k}"${pane === k ? "" : " hidden"}>${html}</div>`;
   return `
     ${box("asg", `<div class="adm-bar"><span>수행평가 승인 · 학생 피드백</span><button class="study-btn primary small" id="btnAsg">+ 수행평가 공지 올리기</button></div>`
@@ -1344,23 +1256,21 @@ function manageHtml(pending, fb, fbSeen, overview, ovSeenAt, pane, visits, log, 
       + (pending.length ? pending.map(card).join("") : '<div class="adm-empty">승인 대기 중인 수행평가가 없어요.</div>')
       + todoShareHtml(tshares)
       + `<div class="adm-label" id="fbSec">새 피드백${fresh.length ? ` ${fresh.length}` : ""}</div>`
-      + (quizFresh.length ? `<button class="adm-row" data-gopane="quiz" style="width:100%;text-align:left">🧪 퀴즈 '답이 이상해요' 새 신고 ${quizFresh.length}건은 퀴즈 칸에 있어요 →</button>` : "")
       + (fb.error ? '<div class="adm-empty">피드백을 불러오지 못했어요.</div>'
         : fresh.length ? fbHtml(fresh, true) : '<div class="adm-empty">새 피드백이 없어요.</div>')
       + reviewLogHtml(log)
       + (old.length ? `<details class="adm-acc"><summary>지난 피드백<span>${old.length}</span></summary>${fbHtml(old, false)}</details>` : ""))}
     ${box("stu", visitsHtml(visits) + loginFunnelHtml(funnel) + '<div class="adm-label">학생 현황</div>' + (overview ? studentsHtml(overview, ovSeenAt) : '<div class="adm-none">학생 현황을 불러오지 못했어요.</div>')
       + (COHORT.id === 43 ? '<div id="ttEdBox"></div>' : ""))}
-    ${box("dev", devNewsHtml(news) + devHtml(tasks, usage, plans, overview))}
-    ${quiz ? box("quiz", quizHtml(quiz, quizRep, quizFresh, fb)) : ""}`;
+    ${box("dev", devNewsHtml(news) + devHtml(tasks, usage, plans, overview))}`;
 }
 
 let ovSeen, fbSeen, ovPane, ovShow;   // 처음 열 때 읽은 "지난번 본 시각"과 고른 칸 (승인 뒤 다시 그려도 유지)
 // 관리 화면 칸: 처리(asg: 승인 + 피드백) · 학생(stu) · 제안(dev: 제작 · 계획). 운영 점검 · 사용 분석 보고서는 화면에 두지 않고,
 // 점검은 문제가 있을 때만 푸시, 분석은 '제안' 칸의 초안이 됩니다. 예전 알림 주소(?pane=ops · use · push · plan · fb)는 가까운 칸으로 엽니다.
 const PANE_ALIAS = { fb: "asg", ops: "asg", push: "asg", use: "dev", plan: "dev" };
-const OV_GROUP = { asg: "asg", stu: "stu", dev: "dev", ...(COHORT.id === 42 ? { quiz: "quiz" } : {}) };
-const ovSubLast = { asg: "asg", stu: "stu", dev: "dev", quiz: "quiz" };
+const OV_GROUP = { asg: "asg", stu: "stu", dev: "dev" };
+const ovSubLast = { asg: "asg", stu: "stu", dev: "dev" };
 let ovLast = null;
 // cached: 탭을 눌러 들어온 경우 앞서 받은 관리 화면을 먼저 그리고 새로 받습니다
 async function renderOverview(cached = false) {
@@ -1382,8 +1292,7 @@ async function renderOverview(cached = false) {
     cohortRpc("admin_login_funnel", { p_days: 14 }),
     sb.rpc("admin_todo_shares"),
     cohortRpc("admin_feature_uses", {}),
-    cohortRpc("admin_learn_uses", { p_days: 30 }),
-    COHORT.id === 42 ? sb.rpc("admin_quiz_scores", { p_quiz: QUIZ_ID }) : null]), loadPending()]);   // 퀴즈 점수 (quizscore.sql)   // 화면 기능 사용 (features.sql) · 할 일 공유 승인 대기 (todoshare.sql)
+    cohortRpc("admin_learn_uses", { p_days: 30 })]), loadPending()]);   // 화면 기능 사용 (features.sql) · 할 일 공유 승인 대기 (todoshare.sql)
   // 학생 현황 · 오늘 로그인한 학생은 이 기수 학생만. 방문 기기 수 · 로그인 이탈은 서버가 기수(p_cohort)로 나눠 줍니다
   if (res[0]?.data) res[0] = { ...res[0], data: cohortOverview(res[0].data) };
   if (res[2]?.data?.today_users) res[2] = { ...res[2], data: { ...res[2].data, today_users: res[2].data.today_users.filter((u) => sidInCohort(u.student_id)) } };
@@ -1396,8 +1305,7 @@ async function renderOverview(cached = false) {
   paintOverview(res);
 }
 function paintOverview(res) {
-  const [{ data, error }, fb, visits, log, usage, tasks, plans, news, funnel, tshare, , learnRes, quizRes] = res;
-  const quiz = COHORT.id === 42 ? { scores: !quizRes || quizRes.error ? null : quizRes.data, learn: learnRes?.data || null } : null;
+  const [{ data, error }, fb, visits, log, usage, tasks, plans, news, funnel, tshare] = res;
   // 이 기수 학생이 요청한 것만. 표가 아직 없으면(error) 칸을 숨깁니다
   const tshares = !tshare || tshare.error ? null : (tshare.data || []).filter((r) => !r.owner_sid || sidInCohort(r.owner_sid));
   const body = $("studyBody");
@@ -1406,7 +1314,7 @@ function paintOverview(res) {
   logRows = log?.reviewed || [];
   // 처음에는 처리할 일이 있는 칸을 엽니다
   if (!OV_GROUP[ovPane]) ovPane = "asg";
-  body.innerHTML = manageHtml(pending, fb, fbSeen, error ? null : data, ovSeen, ovPane, visits.error ? null : visits.data, log, usage.error ? null : usage.data, tasks.error ? null : tasks.data, plans.error ? null : plans.data, !news || news.error ? null : news.data, !funnel || funnel.error ? null : funnel.data, tshares, quiz);
+  body.innerHTML = manageHtml(pending, fb, fbSeen, error ? null : data, ovSeen, ovPane, visits.error ? null : visits.data, log, usage.error ? null : usage.data, tasks.error ? null : tasks.data, plans.error ? null : plans.data, !news || news.error ? null : news.data, !funnel || funnel.error ? null : funnel.data, tshares);
   const showPane = (k) => {
     if (k === "fb") { showPane("asg"); return $("fbSec")?.scrollIntoView({ behavior: "smooth", block: "start" }); }
     k = OV_GROUP[k] ? k : PANE_ALIAS[k] || "asg";
@@ -1439,7 +1347,6 @@ function paintOverview(res) {
   bindMerge(body);
   body.querySelectorAll("[data-fbdel]").forEach((x) => x.onclick = () => deleteFeedback(fb.rows.find((r) => r.id === x.dataset.fbdel)));
   bindReplies(body);
-  bindQuiz(body);
   if ($("ttEdBox")) paintTtEditors();
   bindPlans(body, plans.data || [], bindDev(body, tasks.data || [], showPane));
   // 본 데까지: 가장 최근 피드백과 학생 답글 중 늦은 쪽

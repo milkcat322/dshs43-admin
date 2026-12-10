@@ -746,16 +746,6 @@
   .adm-tile b { display: block; margin-bottom: 2px; font-size: 22px; color: var(--text); }
   .adm-tile small { font-size: 13px; font-weight: 500; color: var(--text-dim); }
   .adm-sum { margin: 12px 2px; font-size: 13px; line-height: 1.6; color: var(--text-dim); }
-  /* 관리자 사이트 🧪 퀴즈 칸: 점수 분포 · 커트 */
-  .adm-hist { display: flex; align-items: flex-end; gap: 3px; height: 130px; margin: 8px 0 12px; padding: 10px 8px 4px; background: var(--card); border: 1px solid var(--border); border-radius: 14px; }
-  .adm-hist-c { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; font-size: 10px; color: var(--text-dim); }
-  .adm-hist-c i { display: block; width: 100%; min-height: 2px; background: var(--accent1); border-radius: 4px 4px 0 0; }
-  .adm-hist-c.cut i { background: #e5534b; }
-  .adm-hist-c b { font-size: 10.5px; color: var(--text); font-weight: 600; }
-  .adm-hist-c span { height: 14px; margin-top: 3px; }
-  .adm-qset { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin: 4px 0 8px; font-size: 13px; color: var(--text-dim); }
-  .adm-qset label { display: flex; gap: 6px; align-items: center; }
-  .adm-row.adm-qcut { border-color: #e5534b; }
   .adm-visits { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; height: 120px; padding: 10px 8px 8px; background: var(--card); border: 1px solid var(--border); border-radius: 14px; }
   .adm-visits > div { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; min-width: 0; font-size: 11px; color: var(--text-dim); }
   .adm-visits span { font-weight: 700; color: var(--text); }

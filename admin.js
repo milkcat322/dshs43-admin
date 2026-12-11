@@ -561,10 +561,11 @@ const SCREEN_FEATURES = [
   ["tt_gpa", "시간표 · 학점 계산"], ["tt_classes", "시간표 · 분반 목록"], ["tt_overlap", "시간표 · 겹치는 수업"],
   ["tt_compare", "시간표 · 비교"], ["tt_wallpaper", "시간표 · 배경화면"],
 ];
-// 공부 페이지 (learnuse.sql 의 admin_learn_uses): 파트별 본 사람 수 · 본 시간 · 안쪽 화면 · 시간대. 학생별 시간은 서버가 보내지 않습니다.
+// 공부 페이지 (learnuse.sql 의 admin_learn_uses): 파트별 본 사람 수 · 본 시간 · 안쪽 화면 · 시간대 + 학생별로 무엇을 얼마나 봤는지 (2026-12-11 부터, 로그인한 상태로 본 것만).
 // 파트 id 는 학생 사이트 LEARN_SUBJECTS 와 같게. 새 파트 · 탭 · 기작이 생기면 여기에 이름을 더합니다 (없으면 id 그대로 보임).
-const LEARN_PARTS = { atc: "영어 · 학술영어 세미나", crit: "영어 · 비판적 영어 읽기와 토론", bio: "일반생물학 · 손희창T", bio2: "일반생물학 · 장은영T", calc: "미적분학Ⅱ · 문세현T", calc2: "미적분학Ⅱ · 전경아T", phys: "일반물리학Ⅱ · 권진영T", phys2: "일반물리학Ⅱ · 윤석민T", algo: "자료구조와 알고리즘 · 코드 빈칸", algograph: "자료구조와 알고리즘 · 박지훈T", algolee: "자료구조와 알고리즘 · 이가연T", algonotion: "자료구조와 알고리즘 · 노션(없앰)", lang: "매체언어 · 문법", chem: "일반화학 · xyz 퀴즈" };
+const LEARN_PARTS = { atc: "영어 · 학술영어 세미나", crit: "영어 · 비판적 영어 읽기와 토론", bio: "일반생물학 · 손희창T", bio2: "일반생물학 · 장은영T", calc: "미적분학Ⅱ · 문세현T", calc2: "미적분학Ⅱ · 전경아T", phys: "일반물리학Ⅱ · 권진영T", phys2: "일반물리학Ⅱ · 윤석민T", algo: "자료구조와 알고리즘 · 코드 빈칸", algograph: "자료구조와 알고리즘 · 박지훈T", algolee: "자료구조와 알고리즘 · 이가연T", algonotion: "자료구조와 알고리즘 · 노션(없앰)", lang: "매체언어 · 문법", chem: "일반화학 · xyz 퀴즈", biovocab: "일반생물학 · 영단어", ai: "인공지능정보 · 기말 문제" };
 const LEARN_SECTIONS = {
+  "ai:note": "서술형 연습", "ai:under": "서술형 답안 이해", "ai:aice": "AICE 모의고사", "ai:func": "함수 정리",
   home: "첫 화면", study: "학습", quiz: "퀴즈", defmemo: "영영풀이", essay: "서술", grammar: "문법", blank: "빈칸", scramble: "배열", memo: "셀프", test: "테스트", bookmark: "북마크",
   prokinit: "원핵 전사 개시", eukinit: "진핵 전사 개시", elong: "전사 신장", rhodep: "ρ 의존 종결", rhoindep: "ρ 비의존 종결", eukterm: "진핵 전사 종결",
   captail: "캡 · 꼬리", splice: "스플라이싱", alt: "선택적 스플라이싱", tlinitp: "원핵 번역 개시", tlinite: "진핵 번역 개시", tlelong: "번역 신장", tlterm: "번역 종결",
@@ -580,6 +581,9 @@ const LEARN_SECTIONS = {
   eval: "알고리즘 평가", cx: "복잡도", count: "연산 수 세기", table: "표 채우기", code: "코드 정리",
   word: "Ⅱ. 단어 구조도", sent: "Ⅲ. 문장 구조도", mock: "서술형 모의고사", check: "시험 전 체크리스트",
   "q-affix": "테스트 · 접사 · 어간", "q-kind": "테스트 · 단어의 종류", "q-comp": "테스트 · 합성어", "q-ica": "테스트 · 직접 구성 요소", "q-mean": "테스트 · 단어의 의미", "q-sent": "테스트 · 문장 성분",
+  words: "단어 모음",
+  "tc-bigo-f": "시간복잡도 · Big O 로 줄이기", "tc-bigo-code": "시간복잡도 · 코드를 보고 Big O", "tc-table-add": "시간복잡도 · 표 ① 두 배열 더하기", "tc-table-matsum": "시간복잡도 · 표 ② 행렬 원소의 합",
+  "tc-table-mult": "시간복잡도 · 표 ③ 행렬 곱셈", "tc-table-trans": "시간복잡도 · 표 ④ 전치 행렬", "tc-count": "시간복잡도 · count 로 연산 수 세기", "tc-rec": "시간복잡도 · 재귀", "tc-bsearch": "시간복잡도 · 이진 탐색",
   guide: "시험 안내", form: "단어의 형성", ica: "직접 구성 요소", mean: "단어의 의미", "q-all": "연습 · 전체", "q-form": "연습 · 단어의 형성",
   // 다른 파트와 이름이 겹치는 화면은 "파트:화면" 으로 적는다 (그 파트에서 먼저 찾음).
   // 미적분학Ⅱ 전경아T: 2026-12-05 부터 필기 4쪽 + 용어 + 증명 암기. 그 전 기록은 단원 6개(vf · grad · li · test · cd · green)
@@ -590,6 +594,13 @@ const LEARN_SECTIONS = {
   "calc:c1": "15-1 이중적분", "calc:c2": "15-2 삼중적분 · 원기둥 · 구면", "calc:c3": "15-3 변수변환", "calc:memo": "증명 암기",
   "calc:b1": "팽창률 1 적분가능 조건", "calc:b2": "팽창률 2 문제 제기", "calc:b3": "팽창률 3 정의 · 정리", "calc:b4": "팽창률 4 선형함수", "calc:b5": "팽창률 5 예제", "calc:b6": "팽창률 6 변수변환 공식", "calc:b7": "팽창률 7 적분 예제",
   "calc2:vf": "(예전) 벡터장", "calc2:grad": "(예전) 그레디언트 벡터장", "calc2:li": "(예전) 선적분", "calc2:test": "(예전) 보존장 판정", "calc2:cd": "(예전) curl · div", "calc2:green": "(예전) 그린 정리",
+};
+// 일반생물학 영단어(bio-vocab.html)의 안쪽 화면은 '보기-단원'(list-17 · test-hard …)이라 이름을 풀어 씁니다
+const BIOVOCAB_MODE = { list: "목록", card: "카드", test: "테스트" }, BIOVOCAB_TAB = { bm: "북마크", hard: "헷갈림" };
+const learnSecName = (part, k) => {
+  const m = part === "biovocab" && /^(list|card|test)-(\w+)$/.exec(k);
+  if (m) return `${BIOVOCAB_MODE[m[1]]} · ${BIOVOCAB_TAB[m[2]] || `Ch${m[2]}`}`;
+  return LEARN_SECTIONS[`${part}:${k}`] || LEARN_SECTIONS[k] || (/^[ab]\d$/.test(k) ? k.toUpperCase() : k);
 };
 const learnDur = (sec) => { sec = Math.round(sec || 0); const m = Math.round(sec / 60); return sec < 60 ? `${sec}초` : m < 60 ? `${m}분` : `${Math.floor(m / 60)}시간${m % 60 ? ` ${m % 60}분` : ""}`; };
 function learnUsesHtml(lu) {
@@ -603,13 +614,13 @@ function learnUsesHtml(lu) {
     return names.map(([k, n]) => [n, Math.round((obj?.[k] || 0) / tot * 100)]).filter(([, v]) => v > 0).map(([n, v]) => `${n} ${v}%`).join(" · ");
   };
   const rows = parts.map((p) => {
-    const secName = (k) => LEARN_SECTIONS[`${p.part}:${k}`] || LEARN_SECTIONS[k] || (/^[ab]\d$/.test(k) ? k.toUpperCase() : k);
     const secs = Object.entries(p.sections || {}).sort((a, b) => b[1].secs - a[1].secs)
-      .map(([k, v]) => `${esc(secName(k))} ${learnDur(v.secs)} <small class="dim">${v.people}명</small>`).join(" · ");
+      .map(([k, v]) => `${esc(learnSecName(p.part, k))} ${learnDur(v.secs)} <small class="dim">${v.people}명</small>`).join(" · ");
     // 시간대: 새벽 0~6 · 오전 6~12 · 오후 12~18 · 저녁 18~22 · 밤 22~24
     const band = { a: 0, b: 0, c: 0, d: 0, e: 0 };
     Object.entries(p.hours || {}).forEach(([h, v]) => { h = +h; band[h < 6 ? "a" : h < 12 ? "b" : h < 18 ? "c" : h < 22 ? "d" : "e"] += v; });
-    const who = (lu.users?.[p.part] || []).filter((u) => sidInCohort(u.student_id));
+    const who = (lu.users?.[p.part] || []).filter((u) => sidInCohort(u.student_id)).sort((a, b) => (b.secs || 0) - (a.secs || 0));   // 많이 본 학생부터
+    const whoTime = (u) => `${ovWho(u)}${u.secs != null ? ` <small>${learnDur(u.secs)}</small>` : ""}`;
     const guests = p.people - p.users;
     return `<details class="adm-use">
       <summary><span class="adm-use-l">${esc(LEARN_PARTS[p.part] || p.part)}</span><span class="adm-use-bar"><i style="width:${Math.round(p.secs / max * 100)}%"></i></span><span class="adm-use-n">${p.people}명 <small>${learnDur(p.secs)}</small></span></summary>
@@ -617,11 +628,43 @@ function learnUsesHtml(lu) {
       <p><b>어디를</b> ${secs || "기록 없음"}</p>
       <p><b>언제</b> ${share(band, [["a", "새벽(0~6시)"], ["b", "오전"], ["c", "오후"], ["d", "저녁(18~22시)"], ["e", "밤(22시~)"]]) || "기록 없음"}</p>
       <p><b>어떻게</b> ${share(p.kinds, [["phone", "폰"], ["tablet", "태블릿"], ["pc", "노트북·PC"]])} · 새 창으로 본 시간 ${Math.round((p.secs_win || 0) / Math.max(1, p.secs) * 100)}%</p>
-      <p class="dim"><b>본 학생 ${who.length}</b> ${who.length ? who.map(ovWho).join(" · ") : "없음"}${guests > 0 ? ` · 로그인 기록 없이 본 기기 ${guests}` : ""}</p>
+      <p class="dim"><b>본 학생 ${who.length}</b> ${who.length ? who.map(whoTime).join(" · ") : "없음"}${guests > 0 ? ` · 로그인 기록 없이 본 기기 ${guests}` : ""}</p>
     </details>`;
   }).join("");
   return `${label}<div class="adm-uses">${rows}</div>
-    <div class="adm-foot">화면이 보이고 2분 안에 조작이 있던 시간만 세요. 한 학생이 폰과 노트북으로 보면 로그인돼 있을 때 한 사람으로 세요. 학생별 본 시간은 보여 주지 않아요.</div>`;
+    ${learnByUserHtml(lu)}
+    <div class="adm-foot">화면이 보이고 2분 안에 조작이 있던 시간만 세요. 한 학생이 폰과 노트북으로 보면 로그인돼 있을 때 한 사람으로 세요. 학생별 시간은 로그인한 상태로 본 것만 들어가요.</div>`;
+}
+// 학생별: 한 학생이 어느 파트 · 안쪽 화면을 얼마나 봤는지 (admin_learn_uses 의 by_user, 많이 본 학생부터). 줄을 누르면 파트별로 펼쳐집니다.
+const LEARN_USER_TOP = 10;   // 처음에 보이는 학생 수 (나머지는 '나머지 n명' 안에)
+function learnByUserHtml(lu) {
+  if (!Array.isArray(lu.by_user)) return "";   // 서버 함수가 예전 것이면 칸을 숨깁니다
+  const list = lu.by_user.filter((u) => sidInCohort(u.student_id) && u.secs > 0);
+  const label = `<div class="adm-label">공부 페이지 · 학생별 <small>누가 무엇을 얼마나 · 최근 ${lu.days}일 · ${list.length}명</small></div>`;
+  if (!list.length) return `${label}<div class="adm-none">아직 로그인한 상태로 본 학생이 없어요.</div>`;
+  const max = Math.max(1, ...list.map((u) => u.secs));
+  // 1분이 안 되는 것(잠깐 열어 본 파트 · 화면)은 줄이 길어지지 않게 한데 모읍니다
+  const SHORT = 60;
+  const row = (u) => {
+    const all = Object.entries(u.parts || {}).filter(([, v]) => v.secs > 0).sort((a, b) => b[1].secs - a[1].secs);
+    const parts = all.filter(([, v]) => v.secs >= SHORT).map(([part, v]) => {
+      const secs = Object.entries(v.sections || {}).sort((a, b) => b[1] - a[1]);
+      const big = secs.filter(([, t]) => t >= SHORT).map(([k, t]) => `${esc(learnSecName(part, k))} ${learnDur(t)}`);
+      const small = secs.filter(([, t]) => t > 0 && t < SHORT);
+      if (small.length) big.push(`그 밖 ${small.length}곳 ${learnDur(small.reduce((a, [, t]) => a + t, 0))}`);
+      return `<p><b>${esc(LEARN_PARTS[part] || part)}</b> ${learnDur(v.secs)}${big.length ? `<br><span class="dim">${big.join(" · ")}</span>` : ""}</p>`;
+    }).join("");
+    const brief = all.filter(([, v]) => v.secs < SHORT).map(([part, v]) => `${esc(LEARN_PARTS[part] || part)} ${learnDur(v.secs)}`);
+    return `<details class="adm-use">
+      <summary><span class="adm-use-l">${ovWho(u)}</span><span class="adm-use-bar"><i style="width:${Math.round(u.secs / max * 100)}%"></i></span><span class="adm-use-n">${learnDur(u.secs)}</span></summary>
+      ${parts}
+      ${brief.length ? `<p class="dim"><b>1분 미만</b> ${brief.join(" · ")}</p>` : ""}
+      <p class="dim">본 날 ${u.days}일 · 마지막으로 본 때 ${esc(ovTime(u.last_at))}</p>
+    </details>`;
+  };
+  const rest = list.slice(LEARN_USER_TOP);
+  return `${label}<div class="adm-uses">${list.slice(0, LEARN_USER_TOP).map(row).join("")}${rest.length
+    ? `<details class="adm-use-more"><summary>나머지 ${rest.length}명</summary>${rest.map(row).join("")}</details>` : ""}</div>`;
 }
 const usedFeature = (s, k) => k === "location" ? !!s.location : s[k] > 0;
 function usageStatsHtml(data) {
